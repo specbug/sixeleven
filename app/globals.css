@@ -26,9 +26,9 @@
     --code-number: oklch(0.5 0.13 15);
     --code-tag: oklch(0.5 0.14 32);
 
-    /* The running text: Fern Text where the build has it (see scripts/fetch-fonts.mjs),
-       else the nearest installed serif */
-    --font-body: var(--font-fern, "Charter"), "Charter", "Bitstream Charter", "Iowan Old Style", Georgia, serif;
+    /* The running text: Fern Text where the build has it, else Source Serif 4 (both arrive
+       as --font-text; see scripts/fetch-fonts.mjs) */
+    --font-body: var(--font-text, "Charter"), "Charter", "Bitstream Charter", "Iowan Old Style", Georgia, serif;
 
     /* Type sizes, in rem so they follow the reader's font-size setting. Only text scales:
        the 8px grid, plates and the notes margin keep their geometry. Fern Text has a small
@@ -121,7 +121,7 @@
      link to Fern, and only when the build has the font */
   [data-fern] .fern-leaf::after {
     content: "\F8FF";
-    font-family: var(--font-fern);
+    font-family: var(--font-text);
     font-style: normal;
     color: var(--cinnabar);
     margin-left: 0.3em;
