@@ -32,11 +32,11 @@
 
     /* Type sizes, in rem so they follow the reader's font-size setting. Only text scales:
        the 8px grid, plates and the notes margin keep their geometry. Fern Text has a small
-       x-height (0.443), so 20px reads as large as a 17px sans; phones read a step smaller.
-       On desktop 20px sets about 70 characters to the 640px measure. */
-    --text-body: 1.1875rem; /* 19px */
-    --text-lede: 1.25rem; /* 20px */
-    --text-lede-list: 1.1875rem; /* 19px, an excerpt in a list of posts */
+       x-height (0.443), so 19px reads about as large as a 16.5px sans; phones read a step
+       smaller. On desktop 19px sets about 76 characters to the 640px measure. */
+    --text-body: 1.125rem; /* 18px */
+    --text-lede: 1.1875rem; /* 19px */
+    --text-lede-list: 1.125rem; /* 18px, an excerpt in a list of posts */
 
     --body-weight: 450;
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -53,8 +53,8 @@
   }
   @media (min-width: 768px) {
     :root {
-      --text-body: 1.25rem; /* 20px */
-      --text-lede: 1.375rem; /* 22px */
+      --text-body: 1.1875rem; /* 19px */
+      --text-lede: 1.3125rem; /* 21px */
     }
   }
 
