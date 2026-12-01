@@ -146,28 +146,36 @@
     hanging-punctuation: first;
   }
 
-  /* Prose is justified, as in a book, and hyphenated so the word spaces stay even (the
-     page is lang="en"). A word breaks only if it has six letters or more, leaving at least
-     three on each line. Everything that is not prose stays ragged: see below. */
-  main p,
-  main li,
-  main blockquote {
-    text-align: justify;
-    hyphens: auto;
-    -webkit-hyphens: auto;
-    hyphenate-limit-chars: 6 3 3;
-  }
-  /* Not prose: lists of links, subheadings, meta lines, tags, margin notes and captions.
-     A margin note sits inside the paragraph that cites it, so it must opt out by name. */
-  main nav li,
-  main .lede,
-  main .meta,
-  main .tag,
-  main .note-text,
-  main figcaption {
-    text-align: left;
-    hyphens: manual;
-    -webkit-hyphens: manual;
+  /* Prose is justified, as in a book, from 768px, where the column holds about 80
+     characters. It is hyphenated so the word spaces stay even (the page is lang="en"), but
+     sparingly: a word breaks only if it has eight letters or more, leaving at least four on
+     each line. On phones the column holds about 45 characters, too few to justify without
+     holes, so prose there stays ragged and unhyphenated. */
+  @media (min-width: 768px) {
+    main p,
+    main li,
+    main blockquote {
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
+      hyphenate-limit-chars: 8 4 4;
+    }
+    /* Not prose: lists of links, subheadings, meta lines, tags, margin notes and captions.
+       A margin note sits inside the paragraph that cites it, so it must opt out by name.
+       [data-ragged] opts a whole block out: the About page, whose text wraps a floated
+       portrait in a column too narrow to justify. */
+    main nav li,
+    main .lede,
+    main .meta,
+    main .tag,
+    main .note-text,
+    main figcaption,
+    main [data-ragged] p,
+    main [data-ragged] li {
+      text-align: left;
+      hyphens: manual;
+      -webkit-hyphens: manual;
+    }
   }
 
   a {

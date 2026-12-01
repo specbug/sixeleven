@@ -18,7 +18,7 @@ export default async function AboutPage() {
   return (
     <div>
       {/* No heading: the portrait and the text are the page. */}
-      <article className="break-words">
+      <article className="break-words" data-ragged>
         <AboutPortrait />
         <EnhancedMarkdown content={content} />
       </article>
