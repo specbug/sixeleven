@@ -81,7 +81,7 @@ export default function RootLayout({
       <body className="min-h-screen flex flex-col">
         <Navigation />
         <main className="flex-grow pt-16">
-          <div className="max-w-[640px] mx-auto px-6 md:px-0 pt-12 pb-24">
+          <div className="max-w-[640px] mx-auto px-4 md:px-0 pt-12 pb-24">
             {children}
           </div>
         </main>

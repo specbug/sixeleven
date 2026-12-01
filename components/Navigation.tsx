@@ -81,7 +81,7 @@ export default function Navigation() {
         !isVisible ? "-translate-y-full" : "translate-y-0"
       } ${isScrolled || mobileMenuOpen ? "border-[var(--rule)]" : "border-transparent"}`}
     >
-      <div className="h-full max-w-[640px] mx-auto px-6 md:px-0 flex justify-between items-center">
+      <div className="h-full max-w-[640px] mx-auto px-4 md:px-0 flex justify-between items-center">
         {/* The wordmark: Et Book Bold */}
         <Link href="/" className="flex items-center gap-2 font-logo text-[var(--ink)]">
           <Image src="/logo.png" alt="" width={20} height={20} className="w-5 h-5" />
@@ -112,7 +112,7 @@ export default function Navigation() {
 
       {mobileMenuOpen && (
         <div className="md:hidden absolute top-16 left-0 right-0 bg-[var(--ground)] border-b border-[var(--rule)] py-2">
-          <div className="max-w-[640px] mx-auto px-6 flex flex-col">
+          <div className="max-w-[640px] mx-auto px-4 flex flex-col">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
