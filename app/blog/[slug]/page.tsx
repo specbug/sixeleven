@@ -8,7 +8,6 @@ import { EnhancedMarkdown } from "@/components/enhanced-markdown"
 import BlogPostSchema from "@/components/blog-schema"
 import PostCover from "@/components/PostCover"
 import { fullDate, smartQuotes } from "@/lib/typography"
-import { ledeFont } from "@/lib/lede-font"
 
 interface BlogPostPageProps {
   params: {
@@ -110,7 +109,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
           {/* The excerpt as a lede, so the post opens with what it is about */}
           {post.excerpt && (
-            <p className={`lede ${ledeFont.className}`}>{smartQuotes(post.excerpt)}</p>
+            <p className="lede">{smartQuotes(post.excerpt)}</p>
           )}
         </header>
 

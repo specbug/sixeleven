@@ -1,8 +1,14 @@
 import localFont from "next/font/local"
 
-// Four faces, one job each, plus the wordmark.
+// Five faces, one job each, plus the wordmark.
 
-// Running text: R Sans, Rishit's own variable face (opsz 9–40, wght 100–1000).
+// Running text: Fern Text (DJR), a licensed face. Its files are not in this repository:
+// scripts/fetch-fonts.mjs fetches them at build time and writes the module below. Where
+// they are unavailable, `fern` is Source Serif 4 (OFL) instead and `fernAvailable` is false.
+export { fern, fernAvailable } from "./fern-font.generated"
+
+// Notes, captions and the default for anything unstyled: R Sans, Rishit's own variable
+// face (opsz 9–40, wght 100–1000).
 export const rSans = localFont({
   src: [
     { path: "../public/fonts/RSans-Variable.woff2", weight: "100 900", style: "normal" },

@@ -88,7 +88,7 @@ export default function SearchPosts({ posts }: { posts: Post[] }) {
           placeholder="Search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="w-full pl-3 pr-8 py-2 bg-transparent text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:outline-none"
+          className="w-full pl-3 pr-8 py-2 bg-transparent font-flex text-[1rem] text-[var(--ink)] placeholder:text-[var(--ink-3)] focus:outline-none"
         />
         {query && (
           <button onClick={() => setQuery("")} className="absolute right-0 nav-link" aria-label="Clear search">
