@@ -74,7 +74,7 @@ export default function RunningHead({ headings, readingTime }: { headings: TOCIt
         shown ? "translate-y-0 opacity-100" : "-translate-y-full opacity-0"
       }`}
     >
-      <div className="max-w-[640px] mx-auto px-6 md:px-0 h-9 flex items-center justify-between gap-4 font-flex text-[0.75rem] [font-feature-settings:'tnum'_1]">
+      <div className="max-w-[640px] mx-auto px-4 md:px-0 h-9 flex items-center justify-between gap-4 font-flex text-[0.75rem] [font-feature-settings:'tnum'_1]">
         <span className="truncate text-[var(--ink-2)]">{current >= 0 ? plain(sections[current].text) : title}</span>
         {readout && <span className="shrink-0 text-[var(--ink-3)]">{readout}</span>}
       </div>

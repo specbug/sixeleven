@@ -10,7 +10,7 @@ const links = [
 export default function Footer() {
   return (
     <footer className="py-8 border-t border-[var(--rule)]">
-      <div className="max-w-[640px] mx-auto px-6 md:px-0 flex justify-between items-center meta">
+      <div className="max-w-[640px] mx-auto px-4 md:px-0 flex justify-between items-center meta">
         <p>{new Date().getFullYear()} sixeleven</p>
         <ul className="flex items-center gap-6">
           {links.map(({ href, label, Icon }) => (
