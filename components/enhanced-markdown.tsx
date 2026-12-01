@@ -12,7 +12,7 @@ import { Doodle } from "./Doodle"
 import { ClaudeDisclaimer } from "./ui/ClaudeDisclaimer"
 import { PLATE, PLATE_CAPTION, PLATE_OUTER } from "./plate"
 import { penFor, rehypePencil } from "@/lib/pencil"
-import { remarkSmartQuotes } from "@/lib/typography"
+import { rehypeOpening, remarkSmartQuotes } from "@/lib/typography"
 
 // Links: the red pencil. Ink text over a hand-drawn cinnabar stroke (see .pen in
 // globals.css). The stroke variant arrives as data-pen from rehypePencil; links rendered
@@ -21,18 +21,23 @@ export const MarkdownLink = ({ href, children, node, ...props }: any) => {
   if (!href) return <span>{children}</span>
 
   const isExternal = href.startsWith("http")
+  // A link to Fern, the body face, is followed by its leaf (see .fern-leaf in globals.css)
+  const isFern = /^https?:\/\/(www\.)?djr\.com\/fern\/?$/.test(href)
 
   return (
-    <a
-      href={href}
-      target={isExternal ? "_blank" : undefined}
-      rel={isExternal ? "noopener noreferrer" : undefined}
-      data-pen={penFor(href)}
-      {...props}
-      className="pen"
-    >
-      {children}
-    </a>
+    <>
+      <a
+        href={href}
+        target={isExternal ? "_blank" : undefined}
+        rel={isExternal ? "noopener noreferrer" : undefined}
+        data-pen={penFor(href)}
+        {...props}
+        className="pen"
+      >
+        {children}
+      </a>
+      {isFern && <span className="fern-leaf" aria-hidden="true" />}
+    </>
   )
 }
 
@@ -430,11 +435,11 @@ const createCustomComponents = (
   // down from the post title so sections read as sections; 48px above, 8px below binds
   // each heading to its text.
   // The site's name, written _sixeleven_, is set as the wordmark: ET Book, as in the
-  // header. Any other emphasis stays italic.
+  // header, at 1.06em to sit on Fern's x-height. Any other emphasis stays italic.
   em: ({ children, node, ...props }: any) => {
     const text = typeof children === "string" ? children : Array.isArray(children) && children.length === 1 && typeof children[0] === "string" ? children[0] : null
     if (text?.trim().toLowerCase() === "sixeleven")
-      return <span className="font-logo font-bold tracking-tight text-[1.14em] leading-none">sixeleven</span>
+      return <span className="font-logo font-bold tracking-tight text-[1.06em] leading-none">sixeleven</span>
     return <em {...props}>{children}</em>
   },
   h1: ({ children, node, ...props }: any) => (
@@ -499,7 +504,7 @@ const createCustomComponents = (
     if (!match) {
       return (
         <code
-          className="bg-[var(--grid)] px-[0.3em] py-[0.08em] text-[0.875em] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
+          className="bg-[var(--grid)] px-[0.3em] py-[0.08em] text-[0.78em] [box-decoration-break:clone] [-webkit-box-decoration-break:clone]"
           {...props}
         >
           {children}
@@ -772,7 +777,7 @@ export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
 
   return (
     <Fragment>
-      <ReactMarkdown remarkPlugins={[remarkGfm, remarkSmartQuotes]} rehypePlugins={[rehypePencil]} components={customComponents}>
+      <ReactMarkdown remarkPlugins={[remarkGfm, remarkSmartQuotes]} rehypePlugins={[rehypePencil, rehypeOpening]} components={customComponents}>
         {processedContent}
       </ReactMarkdown>
 

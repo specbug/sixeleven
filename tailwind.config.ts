@@ -34,6 +34,7 @@ const config: Config = {
       boxShadow: { sm: "none", DEFAULT: "none", md: "none", lg: "none" },
       fontFamily: {
         sans: ["var(--font-rsans)", "system-ui", "sans-serif"],
+        serif: ["var(--font-body)"],
         display: ["var(--font-heading)", "var(--font-rsans)", "system-ui", "sans-serif"],
         flex: ["var(--font-flex)", "system-ui", "sans-serif"],
         mono: ["Menlo", "var(--font-mono)", "var(--font-mono-symbols)", "ui-monospace", "monospace"],

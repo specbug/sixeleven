@@ -22,3 +22,7 @@ bun-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# the licensed body face, fetched at build time (scripts/fetch-fonts.mjs)
+/fonts-private/
+/lib/fern-font.generated.ts

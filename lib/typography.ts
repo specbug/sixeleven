@@ -53,3 +53,14 @@ export const monthYear = (date: string) =>
 // "October 18, 2026"
 export const fullDate = (date: string) =>
   new Date(date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
+
+// Marks the paragraph a post opens on, so it can start with a line of small capitals: the
+// first top-level paragraph of real prose (120 characters or more, so a one-line pointer
+// such as "Preprint: doi…" is passed over).
+export function rehypeOpening() {
+  const text = (node: any): string => (node.type === "text" ? node.value : (node.children ?? []).map(text).join(""))
+  return (tree: any) => {
+    const first = (tree.children ?? []).find((n: any) => n.type === "element" && n.tagName === "p" && text(n).trim().length >= 120)
+    if (first) first.properties = { ...first.properties, "data-opening": "" }
+  }
+}

@@ -2,7 +2,6 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { penFor } from "@/lib/pencil"
 import { smartQuotes } from "@/lib/typography"
-import { ledeFont } from "@/lib/lede-font"
 import { getAllProjects } from "@/lib/mdx"
 
 export const metadata: Metadata = {
@@ -30,7 +29,7 @@ export default async function ProjectsPage() {
                   <h2 className="font-display text-[1.5rem] md:text-[1.625rem] leading-[1.2] font-semibold tracking-[-0.01em] mb-2">
                     <span className="pen-title">{smartQuotes(project.title)}</span>
                   </h2>
-                  <p className={`lede lede-list ${ledeFont.className} mb-2`}>{smartQuotes(project.excerpt)}</p>
+                  <p className={`lede lede-list mb-2`}>{smartQuotes(project.excerpt)}</p>
                   {project.technologies && project.technologies.length > 0 && (
                     <ul className="flex flex-wrap gap-x-3 gap-y-1">
                       {project.technologies.map((tech) => (

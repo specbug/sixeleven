@@ -1,5 +1,4 @@
 import Image from "next/image"
-import { ledeFont } from "@/lib/lede-font"
 
 const QUOTE = "endless frontier, entangled beliefs, eternal life 🚀"
 const ALT = "Rishit Vora, in sunglasses, laughing against a cloudy sky"
@@ -90,7 +89,7 @@ export default function AboutPortrait() {
           ))}
         </svg>
       </span>
-      <figcaption className={`${ledeFont.className} mt-9 italic text-[0.8125rem] leading-[1.45] text-[var(--ink-2)] text-center [text-wrap:balance]`}>{QUOTE}</figcaption>
+      <figcaption className="mt-9 italic text-[0.9375rem] leading-[1.4] text-[var(--ink-2)] text-center [text-wrap:balance]">{QUOTE}</figcaption>
     </figure>
   )
 }
