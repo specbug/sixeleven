@@ -1,16 +1,20 @@
-// Fetches the licensed body face, Fern Text (DJR), before a build or a dev run.
+// Fetches the fonts that may not be republished, before a build or a dev run: the body
+// face, Fern Text (DJR), and the drop cap, Mediaeval Caps (Dieter Steffmann).
 //   node scripts/fetch-fonts.mjs
 //
-// Fern is a commercial font, so its files are not in this repository. They live in a
-// private Cloudflare R2 bucket; this script downloads them into fonts-private/ (ignored
-// by git) and writes lib/fern-font.generated.ts, which lib/fonts.ts re-exports. Next.js
-// then serves the files from the site itself, with the other assets, as the licence asks.
+// Fern is a commercial font, and Mediaeval Caps is free to use but not to republish or
+// alter, so neither is in this repository. They live in a private Cloudflare R2 bucket;
+// this script downloads them into fonts-private/ (ignored by git) and writes
+// lib/fern-font.generated.ts, which lib/fonts.ts re-exports. Next.js then serves the
+// files from the site itself, with the other assets, as Fern's licence asks.
 //
 // It needs four environment variables (set them in Vercel, or in .env.local):
 //   R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and optionally R2_BUCKET
 //   (default "sixeleven-fonts").
 // Without them, or if a download fails, the site still builds: the generated module
-// exports Source Serif 4 (OFL, in public/fonts) in Fern's place, scaled to Fern's x-height.
+// exports Source Serif 4 (OFL, in public/fonts) in Fern's place, scaled to Fern's x-height,
+// and a post opens without a drop cap if Mediaeval Caps (MediaevalCaps.ttf, the file as
+// its author distributes it) is missing.
 import { createHash, createHmac } from "node:crypto"
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs"
 import { dirname, join } from "node:path"
@@ -25,6 +29,7 @@ const FILES = [
   { file: "FernText-Bold.woff2", weight: "700", style: "normal" },
   { file: "FernText-BoldItalic.woff2", weight: "700", style: "italic" },
 ]
+const CAPS = [{ file: "MediaevalCaps.ttf" }]
 
 // .env.local, for a local run (Next.js loads it for the app, not for this script)
 function loadEnvFile() {
@@ -59,22 +64,23 @@ export function signGet({ host, path, region, accessKeyId, secretAccessKey, now 
 }
 
 const isWoff2 = (buf) => buf.length > 1000 && buf.subarray(0, 4).toString("latin1") === "wOF2"
-const present = () => FILES.every(({ file }) => existsSync(join(DIR, file)) && statSync(join(DIR, file)).size > 1000)
+const isTtf = (buf) => buf.length > 1000 && buf.readUInt32BE(0) === 0x00010000
+const present = (files) => files.every(({ file }) => existsSync(join(DIR, file)) && statSync(join(DIR, file)).size > 1000)
 
-async function download() {
+async function download(files, valid, kind) {
   const { R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY } = process.env
   const bucket = process.env.R2_BUCKET || "sixeleven-fonts"
   if (!R2_ACCOUNT_ID || !R2_ACCESS_KEY_ID || !R2_SECRET_ACCESS_KEY) return "no R2 credentials in the environment"
   const host = `${R2_ACCOUNT_ID}.r2.cloudflarestorage.com`
   const got = []
-  for (const { file } of FILES) {
+  for (const { file } of files) {
     const path = `/${bucket}/${file}`
     const headers = signGet({ host, path, region: "auto", accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY })
     delete headers.host
     const res = await fetch(`https://${host}${path}`, { headers })
     if (!res.ok) return `${file}: HTTP ${res.status} from R2`
     const buf = Buffer.from(await res.arrayBuffer())
-    if (!isWoff2(buf)) return `${file}: not a WOFF2 file`
+    if (!valid(buf)) return `${file}: not a ${kind} file`
     got.push([file, buf])
   }
   // Written only once every file has arrived, so a partial set never ships
@@ -119,22 +125,47 @@ export const fern = localFont({
 })
 `
 
+// The drop cap is an ornament: a build without it is complete, so it never fails one
+const WITH_CAPS = `
+export const dropcapAvailable = true
+export const dropcap = localFont({
+  src: "../fonts-private/${CAPS[0].file}",
+  weight: "400",
+  display: "block",
+  variable: "--font-dropcap",
+  preload: false,
+  adjustFontFallback: false,
+})
+`
+const WITHOUT_CAPS = `
+export const dropcapAvailable = false
+export const dropcap = { variable: "" }
+`
+
+async function fetched(files, valid, kind, name) {
+  if (present(files)) {
+    console.log(`fonts: ${name} already in fonts-private/`)
+    return null
+  }
+  const why = await download(files, valid, kind).catch((e) => `download failed: ${e.message}`)
+  if (!why) console.log(`fonts: ${name} fetched from R2`)
+  return why
+}
+
 async function main() {
   loadEnvFile()
-  let why = null
-  if (present()) console.log("fonts: Fern Text already in fonts-private/")
-  else {
-    why = await download().catch((e) => `download failed: ${e.message}`)
-    if (!why) console.log("fonts: Fern Text fetched from R2")
-  }
-  const ok = !why && present()
+  const why = await fetched(FILES, isWoff2, "WOFF2", "Fern Text")
+  const ok = !why && present(FILES)
+  const whyCaps = await fetched(CAPS, isTtf, "TrueType", "Mediaeval Caps")
+  const caps = !whyCaps && present(CAPS)
+  if (!caps) console.warn(`fonts: building without Mediaeval Caps (${whyCaps ?? "file missing"}); posts open without a drop cap`)
   if (!ok) console.warn(`fonts: building without Fern Text (${why ?? "files missing"}); the body is set in Source Serif 4`)
   // Required on a production deploy: fail there rather than publish the fallback
   if (!ok && process.env.VERCEL_ENV === "production") {
     console.error("fonts: refusing to build production without Fern Text")
     process.exit(1)
   }
-  const next = ok ? WITH_FONT : WITHOUT_FONT
+  const next = (ok ? WITH_FONT : WITHOUT_FONT) + (caps ? WITH_CAPS : WITHOUT_CAPS)
   if (!existsSync(OUT) || readFileSync(OUT, "utf8") !== next) writeFileSync(OUT, next)
 }
 

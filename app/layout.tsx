@@ -4,7 +4,7 @@ import "./globals.css"
 import "./pencil.css"
 import Navigation from "@/components/Navigation"
 import Footer from "@/components/Footer"
-import { rSans, headingFont, flex, monoFont, monoSymbols, mathFont, logoFont, fern, fernAvailable } from "@/lib/fonts"
+import { rSans, headingFont, flex, monoFont, monoSymbols, mathFont, logoFont, fern, fernAvailable, dropcap, dropcapAvailable } from "@/lib/fonts"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
@@ -73,7 +73,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" data-fern={fernAvailable ? "" : undefined} className={`${fern.variable} ${rSans.variable} ${headingFont.variable} ${flex.variable} ${monoFont.variable} ${monoSymbols.variable} ${mathFont.variable} ${logoFont.variable}`} suppressHydrationWarning>
+    <html lang="en" data-fern={fernAvailable ? "" : undefined} data-dropcaps={dropcapAvailable ? "" : undefined} className={`${fern.variable} ${dropcap.variable} ${rSans.variable} ${headingFont.variable} ${flex.variable} ${monoFont.variable} ${monoSymbols.variable} ${mathFont.variable} ${logoFont.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <WebsiteSchema />

@@ -117,6 +117,67 @@
     letter-spacing: 0.06em;
   }
 
+  /* ...and on a drop cap three lines deep, in Mediaeval Caps, where the build has the
+     font. The cap is the paragraph's own first letter, so the text stays whole. Its top
+     meets the small capitals (0.537em tall) and its foot the third baseline: 2 x 1.4 +
+     0.537 = 3.337em of text, which the letters (0.9515 of their em, starting 0.078 below
+     their baseline) fill at 3.507em. The line height and top margin set that baseline
+     from the font's ascent and descent (0.913, 0.113) and keep the float three lines tall */
+  [data-dropcaps] [data-post-body] [data-dropcap]::first-letter {
+    float: left;
+    font-family: var(--font-dropcap);
+    font-size: 3.507em;
+    line-height: 1.173;
+    margin: -0.004em 0.085em 0 0;
+    font-weight: 400;
+    font-style: normal;
+    font-variant-caps: normal;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+
+  /* The cap's key: a link laid over the cap that names the letter in plain type and the
+     typeface, on hover or focus. A Lombardic C or M is not everyone's C or M. Pointer
+     devices only: on a touch screen a tap on the cap would leave the page */
+  .dropcap-key {
+    display: none;
+  }
+  @media (hover: hover) {
+    [data-dropcaps] [data-post-body] [data-dropcap] {
+      position: relative;
+    }
+    [data-dropcaps] [data-post-body] .dropcap-key {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0.383em;
+      width: calc(var(--dc-w) * 3.507em);
+      height: 3.337em;
+    }
+    .dropcap-key::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 0.5rem);
+      padding: 0.25rem 0.5rem;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      color: var(--ink-2);
+      font-family: var(--font-rsans), "Helvetica Neue", Arial, sans-serif;
+      font-feature-settings: "ss03" 1;
+      font-size: 0.8125rem;
+      line-height: 1.3;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms;
+    }
+    .dropcap-key:hover::after,
+    .dropcap-key:focus-visible::after {
+      opacity: 1;
+    }
+  }
+
   /* The fern leaf, Fern's own mark (a glyph in the font, U+F8FF): shown only after a
      link to Fern, and only when the build has the font */
   [data-fern] .fern-leaf::after {
