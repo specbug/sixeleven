@@ -32,10 +32,10 @@
 
     /* Type sizes, in rem so they follow the reader's font-size setting. Only text scales:
        the 8px grid, plates and the notes margin keep their geometry. Fern Text has a small
-       x-height (0.443), so 18px reads about as large as a 15.5px sans; phones read half a
-       pixel smaller. On desktop 18px sets about 82 characters to the 640px measure. */
-    --text-body: 1.09375rem; /* 17.5px */
-    --text-lede: 1.15625rem; /* 18.5px */
+       x-height (0.443), so 18px reads about as large as a 15.5px sans, on phones and
+       desktop alike. On desktop 18px sets about 82 characters to the 640px measure. */
+    --text-body: 1.125rem; /* 18px */
+    --text-lede: 1.1875rem; /* 19px */
     --text-lede-list: 1.09375rem; /* 17.5px, an excerpt in a list of posts */
 
     --body-weight: 450;
@@ -53,7 +53,6 @@
   }
   @media (min-width: 768px) {
     :root {
-      --text-body: 1.125rem; /* 18px */
       --text-lede: 1.25rem; /* 20px */
     }
   }
