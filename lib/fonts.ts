@@ -7,6 +7,10 @@ import localFont from "next/font/local"
 // they are unavailable, `fern` is Source Serif 4 (OFL) instead and `fernAvailable` is false.
 export { fern, fernAvailable } from "./fern-font.generated"
 
+// The drop cap a post opens on: Mediaeval Caps (Dieter Steffmann), free to use but not to
+// republish, so it is fetched the same way. Where it is unavailable there is no drop cap.
+export { dropcap, dropcapAvailable } from "./fern-font.generated"
+
 // Notes, captions and the default for anything unstyled: R Sans, Rishit's own variable
 // face (opsz 9–40, wght 100–1000).
 export const rSans = localFont({

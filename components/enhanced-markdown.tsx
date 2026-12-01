@@ -19,6 +19,8 @@ import { rehypeOpening, remarkSmartQuotes } from "@/lib/typography"
 // outside a document (a lone caption) hash their own.
 export const MarkdownLink = ({ href, children, node, ...props }: any) => {
   if (!href) return <span>{children}</span>
+  // The drop cap's key (rehypeOpening) is a link, but not a pencilled one
+  if ("data-dropcap-key" in props) return <a href={href} target="_blank" rel="noopener noreferrer" {...props} />
 
   const isExternal = href.startsWith("http")
   // A link to Fern, the body face, is followed by its leaf (see .fern-leaf in globals.css)

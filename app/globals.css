@@ -32,8 +32,8 @@
 
     /* Type sizes, in rem so they follow the reader's font-size setting. Only text scales:
        the 8px grid, plates and the notes margin keep their geometry. Fern Text has a small
-       x-height (0.443), so 18.5px reads about as large as a 16px sans; phones read a step
-       smaller. On desktop 18.5px sets about 80 characters to the 640px measure. */
+       x-height (0.443), so 18px reads about as large as a 15.5px sans; phones read half a
+       pixel smaller. On desktop 18px sets about 82 characters to the 640px measure. */
     --text-body: 1.09375rem; /* 17.5px */
     --text-lede: 1.15625rem; /* 18.5px */
     --text-lede-list: 1.09375rem; /* 17.5px, an excerpt in a list of posts */
@@ -53,8 +53,8 @@
   }
   @media (min-width: 768px) {
     :root {
-      --text-body: 1.15625rem; /* 18.5px */
-      --text-lede: 1.28125rem; /* 20.5px */
+      --text-body: 1.125rem; /* 18px */
+      --text-lede: 1.25rem; /* 20px */
     }
   }
 
@@ -115,6 +115,67 @@
   [data-post-body] [data-opening]::first-line {
     font-variant-caps: small-caps;
     letter-spacing: 0.06em;
+  }
+
+  /* ...and on a drop cap three lines deep, in Mediaeval Caps, where the build has the
+     font. The cap is the paragraph's own first letter, so the text stays whole. Its top
+     meets the small capitals (0.537em tall) and its foot the third baseline: 2 x 1.4 +
+     0.537 = 3.337em of text, which the letters (0.9515 of their em, starting 0.078 below
+     their baseline) fill at 3.507em. The line height and top margin set that baseline
+     from the font's ascent and descent (0.913, 0.113) and keep the float three lines tall */
+  [data-dropcaps] [data-post-body] [data-dropcap]::first-letter {
+    float: left;
+    font-family: var(--font-dropcap);
+    font-size: 3.507em;
+    line-height: 1.173;
+    margin: -0.004em 0.085em 0 0;
+    font-weight: 400;
+    font-style: normal;
+    font-variant-caps: normal;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+
+  /* The cap's key: a link laid over the cap that names the letter in plain type and the
+     typeface, on hover or focus. A Lombardic C or M is not everyone's C or M. Pointer
+     devices only: on a touch screen a tap on the cap would leave the page */
+  .dropcap-key {
+    display: none;
+  }
+  @media (hover: hover) {
+    [data-dropcaps] [data-post-body] [data-dropcap] {
+      position: relative;
+    }
+    [data-dropcaps] [data-post-body] .dropcap-key {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0.383em;
+      width: calc(var(--dc-w) * 3.507em);
+      height: 3.337em;
+    }
+    .dropcap-key::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 0.5rem);
+      padding: 0.25rem 0.5rem;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      color: var(--ink-2);
+      font-family: var(--font-rsans), "Helvetica Neue", Arial, sans-serif;
+      font-feature-settings: "ss03" 1;
+      font-size: 0.8125rem;
+      line-height: 1.3;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 120ms;
+    }
+    .dropcap-key:hover::after,
+    .dropcap-key:focus-visible::after {
+      opacity: 1;
+    }
   }
 
   /* The fern leaf, Fern's own mark (a glyph in the font, U+F8FF): shown only after a

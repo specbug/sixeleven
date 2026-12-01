@@ -1,4 +1,5 @@
 // Real characters at render time; the authored text is left as written.
+import { DROPCAP_ADVANCE, DROPCAP_FACE, DROPCAP_URL } from "./dropcap"
 
 // Straight quotes to curly ones. `before` is the character preceding the string, so a
 // quote at the start of a text node opens or closes according to what came before it.
@@ -56,11 +57,32 @@ export const fullDate = (date: string) =>
 
 // Marks the paragraph a post opens on, so it can start with a line of small capitals: the
 // first top-level paragraph of real prose (120 characters or more, so a one-line pointer
-// such as "Preprint: doi…" is passed over).
+// such as "Preprint: doi…" is passed over). When it begins with a capital A to Z it also
+// takes a drop cap: the text is left whole (the cap is its ::first-letter), and a key is
+// laid over the cap that names the letter and the typeface, since a Lombardic C or M is
+// not everyone's C or M.
 export function rehypeOpening() {
   const text = (node: any): string => (node.type === "text" ? node.value : (node.children ?? []).map(text).join(""))
   return (tree: any) => {
     const first = (tree.children ?? []).find((n: any) => n.type === "element" && n.tagName === "p" && text(n).trim().length >= 120)
-    if (first) first.properties = { ...first.properties, "data-opening": "" }
+    if (!first) return
+    first.properties = { ...first.properties, "data-opening": "" }
+    const letter = text(first).trim()[0]
+    const advance = DROPCAP_ADVANCE[letter]
+    if (!advance) return
+    first.properties["data-dropcap"] = letter
+    first.properties.style = `--dc-w:${advance}`
+    first.children.push({
+      type: "element",
+      tagName: "a",
+      properties: {
+        href: DROPCAP_URL,
+        className: ["dropcap-key"],
+        "data-dropcap-key": "",
+        "data-tip": `${letter} · ${DROPCAP_FACE}`,
+        "aria-label": `Drop cap: the letter ${letter}, set in ${DROPCAP_FACE}`,
+      },
+      children: [],
+    })
   }
 }
