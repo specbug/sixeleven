@@ -32,11 +32,11 @@
 
     /* Type sizes, in rem so they follow the reader's font-size setting. Only text scales:
        the 8px grid, plates and the notes margin keep their geometry. Fern Text has a small
-       x-height (0.443), so 19px reads about as large as a 16.5px sans; phones read a step
-       smaller. On desktop 19px sets about 76 characters to the 640px measure. */
-    --text-body: 1.125rem; /* 18px */
-    --text-lede: 1.1875rem; /* 19px */
-    --text-lede-list: 1.125rem; /* 18px, an excerpt in a list of posts */
+       x-height (0.443), so 18.5px reads about as large as a 16px sans; phones read a step
+       smaller. On desktop 18.5px sets about 80 characters to the 640px measure. */
+    --text-body: 1.09375rem; /* 17.5px */
+    --text-lede: 1.15625rem; /* 18.5px */
+    --text-lede-list: 1.09375rem; /* 17.5px, an excerpt in a list of posts */
 
     --body-weight: 450;
     --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -53,8 +53,8 @@
   }
   @media (min-width: 768px) {
     :root {
-      --text-body: 1.1875rem; /* 19px */
-      --text-lede: 1.3125rem; /* 21px */
+      --text-body: 1.15625rem; /* 18.5px */
+      --text-lede: 1.28125rem; /* 20.5px */
     }
   }
 
@@ -144,6 +144,30 @@
 
   p {
     hanging-punctuation: first;
+  }
+
+  /* Prose is justified, as in a book, and hyphenated so the word spaces stay even (the
+     page is lang="en"). A word breaks only if it has six letters or more, leaving at least
+     three on each line. Everything that is not prose stays ragged: see below. */
+  main p,
+  main li,
+  main blockquote {
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
+    hyphenate-limit-chars: 6 3 3;
+  }
+  /* Not prose: lists of links, subheadings, meta lines, tags, margin notes and captions.
+     A margin note sits inside the paragraph that cites it, so it must opt out by name. */
+  main nav li,
+  main .lede,
+  main .meta,
+  main .tag,
+  main .note-text,
+  main figcaption {
+    text-align: left;
+    hyphens: manual;
+    -webkit-hyphens: manual;
   }
 
   a {
