@@ -32,12 +32,14 @@
 
     /* Type sizes, in rem so they follow the reader's font-size setting. Only text scales:
        the 8px grid, plates and the notes margin keep their geometry. Fern Text has a small
-       x-height (0.443), so 18px reads about as large as a 15.5px sans. Phones follow the
-       setting of Fern's own specimen (djr.com/fern): 20px on a 1.414 line, justified, in
-       a column 16px from each edge of the screen, about 38 characters to the line. On
-       desktop 18px sets about 82 characters to the 640px measure. */
+       x-height (0.443), so 18px reads about as large as a 15.5px sans. Phones take the
+       size, leading and margins of Fern's own specimen (djr.com/fern): 20px on a 1.414
+       line, in a column 16px from each edge of the screen, about 38 characters to the
+       line, set ragged right. On desktop 18px on a 1.4 line sets about 82 characters to
+       the 640px measure. */
     --text-body: 1.25rem; /* 20px */
     --text-lede: 1.3125rem; /* 21px */
+    --leading: 1.414;
     --text-lede-list: 1.09375rem; /* 17.5px, an excerpt in a list of posts */
 
     --body-weight: 450;
@@ -57,6 +59,7 @@
     :root {
       --text-body: 1.125rem; /* 18px */
       --text-lede: 1.25rem; /* 20px */
+      --leading: 1.4;
     }
   }
 
@@ -110,7 +113,7 @@
     font-variant-numeric: lining-nums;
     font-weight: 400;
     font-size: var(--text-body);
-    line-height: 1.414;
+    line-height: var(--leading);
   }
 
   /* A post opens on a line of small capitals, as a chapter does */
@@ -121,32 +124,45 @@
 
   /* ...and on a drop cap three lines deep, in Mediaeval Caps, where the build has the
      font. The cap is the paragraph's own first letter, so the text stays whole. Its top
-     meets the small capitals (0.537em tall) and its foot the third baseline: 2 x 1.414 +
-     0.537 = 3.365em of text, which the letters (0.9515 of their em, starting 0.078 below
-     their baseline) fill at 3.537em. The line height and top margin set that baseline
+     meets the small capitals (0.537em tall) and its foot the third baseline: two lines
+     plus 0.537em of text (--dc-h), which the letters (0.9515 of their em, starting 0.078
+     below their baseline) fill at --dc-f ems: 3.365 and 3.537 on a phone's 1.414 line,
+     3.337 and 3.507 on desktop's 1.4. The line height and top margin set that baseline
      from the font's ascent and descent (0.913, 0.113) and keep the float three lines tall.
      --dc-b1 is where the text's first baseline falls below the paragraph's top, in ems:
      browsers round it to a whole pixel, so it differs between the two body sizes */
   [data-dropcap] {
     --dc-b1: 0.95;
+    --dc-h: 3.365;
+    --dc-f: 3.537;
   }
   @media (min-width: 768px) {
     [data-dropcap] {
       --dc-b1: 0.889;
+      --dc-h: 3.337;
+      --dc-f: 3.507;
     }
   }
   [data-dropcaps] [data-post-body] [data-dropcap]::first-letter {
     float: left;
     font-family: var(--font-dropcap);
-    font-size: 3.537em;
+    font-size: calc(var(--dc-f) * 1em);
     line-height: 1.17;
-    /* (b1 - 0.9313) body ems, in the cap's own ems */
-    margin: calc((var(--dc-b1) - 0.9313) / 3.537 * 1em) 0.085em 0 0;
+    /* The cap's top sits 0.1115 of its own em below the top of its line box; the small
+       capitals' top is (b1 - 0.537) body ems below the paragraph's */
+    margin: calc((var(--dc-b1) - 0.537) / var(--dc-f) * 1em - 0.1115em) 0.085em 0 0;
     font-weight: 400;
     font-style: normal;
     font-variant-caps: normal;
     letter-spacing: 0;
     color: var(--ink);
+  }
+  /* Desktop keeps the values it was first tuned with, to the fraction of a pixel */
+  @media (min-width: 768px) {
+    [data-dropcaps] [data-post-body] [data-dropcap]::first-letter {
+      line-height: 1.173;
+      margin-top: -0.004em;
+    }
   }
 
   /* The cap's key: a link laid over the cap that names the letter in plain type and the
@@ -164,8 +180,8 @@
       position: absolute;
       left: 0;
       top: calc((var(--dc-b1) - 0.537) * 1em);
-      width: calc(var(--dc-w) * 3.537em);
-      height: 3.365em;
+      width: calc(var(--dc-w) * var(--dc-f) * 1em);
+      height: calc(var(--dc-h) * 1em);
     }
     .dropcap-key::after {
       content: attr(data-tip);
@@ -220,46 +236,30 @@
     hanging-punctuation: first;
   }
 
-  /* Prose is justified, as in a book, and hyphenated so the word spaces stay even (the
-     page is lang="en"). On a phone the column holds under 40 characters, so words break
-     freely there, as in Fern's specimen; from 768px, with about 80 characters to the line,
-     a word breaks only if it has eight letters or more, leaving at least four on each line. */
-  main p,
-  main li,
-  main blockquote {
-    text-align: justify;
-    hyphens: auto;
-    -webkit-hyphens: auto;
-  }
-  /* Not prose: lists of links, subheadings, meta lines, tags, margin notes and captions.
-     A margin note sits inside the paragraph that cites it, so it must opt out by name. */
-  main nav li,
-  main .lede,
-  main .meta,
-  main .tag,
-  main .note-text,
-  main figcaption {
-    text-align: left;
-    hyphens: manual;
-    -webkit-hyphens: manual;
-  }
-  /* On a phone a path or flag in inline code is often longer than what is left of the
-     line; unbroken, it drops to the next line and the justified words above it spread
-     across the gap. There it may break at any character instead. */
-  @media (max-width: 767.98px) {
-    main p code,
-    main li code {
-      word-break: break-all;
-    }
-  }
+  /* Prose is justified, as in a book, from 768px, where the column holds about 80
+     characters. It is hyphenated so the word spaces stay even (the page is lang="en"), but
+     sparingly: a word breaks only if it has eight letters or more, leaving at least four on
+     each line. On phones the column holds under 40 characters, too few to justify without
+     holes, so prose there stays ragged and unhyphenated. */
   @media (min-width: 768px) {
     main p,
     main li,
     main blockquote {
+      text-align: justify;
+      hyphens: auto;
+      -webkit-hyphens: auto;
       hyphenate-limit-chars: 8 4 4;
     }
-    /* [data-ragged] opts a whole block out: the About page, whose text from this width
-       wraps a floated portrait in a column too narrow to justify. */
+    /* Not prose: lists of links, subheadings, meta lines, tags, margin notes and captions.
+       A margin note sits inside the paragraph that cites it, so it must opt out by name.
+       [data-ragged] opts a whole block out: the About page, whose text wraps a floated
+       portrait in a column too narrow to justify. */
+    main nav li,
+    main .lede,
+    main .meta,
+    main .tag,
+    main .note-text,
+    main figcaption,
     main [data-ragged] p,
     main [data-ragged] li {
       text-align: left;
