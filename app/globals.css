@@ -33,12 +33,12 @@
     /* Type sizes, in rem so they follow the reader's font-size setting. Only text scales:
        the 8px grid, plates and the notes margin keep their geometry. Fern Text has a small
        x-height (0.443), so 18px reads about as large as a 15.5px sans. Phones take the
-       size, leading and margins of Fern's own specimen (djr.com/fern): 20px on a 1.414
-       line, in a column 16px from each edge of the screen, about 38 characters to the
-       line, set ragged right. On desktop 18px on a 1.4 line sets about 82 characters to
-       the 640px measure. */
-    --text-body: 1.25rem; /* 20px */
-    --text-lede: 1.3125rem; /* 21px */
+       leading and margins of Fern's own specimen (djr.com/fern), a 1.414 line in a column
+       16px from each edge of the screen, at 19px, a step under the specimen's 20px: about
+       39 characters to the line, set ragged right. On desktop 18px on a 1.4 line sets
+       about 82 characters to the 640px measure. */
+    --text-body: 1.1875rem; /* 19px */
+    --text-lede: 1.25rem; /* 20px */
     --leading: 1.414;
     --text-lede-list: 1.09375rem; /* 17.5px, an excerpt in a list of posts */
 
@@ -58,7 +58,6 @@
   @media (min-width: 768px) {
     :root {
       --text-body: 1.125rem; /* 18px */
-      --text-lede: 1.25rem; /* 20px */
       --leading: 1.4;
     }
   }
@@ -132,7 +131,9 @@
      --dc-b1 is where the text's first baseline falls below the paragraph's top, in ems:
      browsers round it to a whole pixel, so it differs between the two body sizes */
   [data-dropcap] {
-    --dc-b1: 0.95;
+    /* 17px of 19 is 0.895; the rest is the 0.7px the cap otherwise sits high here,
+       where its line box does not fall on whole pixels */
+    --dc-b1: 0.932;
     --dc-h: 3.365;
     --dc-f: 3.537;
   }
