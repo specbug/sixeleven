@@ -14,6 +14,10 @@ import { PLATE, PLATE_CAPTION, PLATE_OUTER } from "./plate"
 import { penFor, rehypePencil } from "@/lib/pencil"
 import { rehypeOpening, remarkSmartQuotes } from "@/lib/typography"
 import AbnormalMark from "@/components/AbnormalMark"
+import dynamic from "next/dynamic"
+
+// Interactive figures, each loaded only on a page that uses it
+const FakeBinary = dynamic(() => import("@/components/FakeBinary"))
 
 // Links: the red pencil. Ink text over a hand-drawn cinnabar stroke (see .pen in
 // globals.css). The stroke variant arrives as data-pen from rehypePencil; links rendered
@@ -157,6 +161,7 @@ const createCustomComponents = (
   blockMathExpressions: string[],
   callouts: Array<{ type: "info" | "warning" | "error"; label?: string; text: string }>,
   footnotes: Record<string, string>,
+  interactives: Array<{ name: string; caption?: string }> = [],
 ) => ({
   p: ({ children, node, ...props }: any) => {
     if (Array.isArray(children)) {
@@ -250,6 +255,7 @@ const createCustomComponents = (
       text.includes("{{block-math:") ||
       text.includes("{{color:") ||
       text.includes("{{youtube:") ||
+      text.includes("{{interactive-ref:") ||
       text.includes("{{image-with-caption:") ||
       text.includes("{{side-by-side:") ||
       text.includes("{{callout-ref:") ||
@@ -297,6 +303,27 @@ const createCustomComponents = (
               {caption && (
                 <span className={PLATE_CAPTION} data-margin>
                   <Inline text={caption} />
+                </span>
+              )}
+            </div>
+          )
+        }
+      }
+
+      // `{{interactive:NAME|caption}}` (lifted before parsing): an interactive figure on a plate,
+      // captioned like an image
+      if (text.includes("{{interactive-ref:")) {
+        const match = text.match(/\{\{interactive-ref:(\d+)\}\}/)
+        const fig = match && interactives[Number.parseInt(match[1], 10)]
+        if (fig?.name === "fake-binary") {
+          return (
+            <div className={PLATE_OUTER}>
+              <div className={PLATE}>
+                <FakeBinary />
+              </div>
+              {fig.caption && (
+                <span className={PLATE_CAPTION} data-margin>
+                  <Inline text={fig.caption} />
                 </span>
               )}
             </div>
@@ -594,7 +621,7 @@ interface EnhancedMarkdownProps {
 }
 
 export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
-  const { processedContent, captionedImages, sideBySideImages, blockMathExpressions, callouts, footnotes } = useMemo(() => {
+  const { processedContent, captionedImages, sideBySideImages, blockMathExpressions, callouts, interactives, footnotes } = useMemo(() => {
     // Footnote definitions, keyed by label, so markers can show them as sidenotes
     const footnoteStore: Record<string, string> = {}
     for (const m of content.matchAll(/^\[\^([^\]]+)\]:[ \t]*(.+)$/gm)) footnoteStore[m[1]] = m[2].trim()
@@ -606,6 +633,13 @@ export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
     let contentWithoutBlockMath = content.replace(/\{\{callout:(info|warning|error)\|(?:([^|{}\n]{1,24})\|)?([\s\S]*?)\}\}/g, (_m, type, label, text) => {
       calloutStore.push({ type, label: label?.trim(), text: text.trim() })
       return `{{callout-ref:${calloutStore.length - 1}}}`
+    })
+    // Lift interactive figures out whole too, so a link in the caption survives parsing.
+    // `{{interactive:NAME|caption}}`
+    const interactiveStore: Array<{ name: string; caption?: string }> = []
+    contentWithoutBlockMath = contentWithoutBlockMath.replace(/\{\{interactive:([a-z0-9-]+)(?:\|([^\n]*?))?\}\}/g, (_m, name, caption) => {
+      interactiveStore.push({ name, caption: caption?.trim() })
+      return `{{interactive-ref:${interactiveStore.length - 1}}}`
     })
     const mathBlocks: string[] = []
 
@@ -760,6 +794,7 @@ export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
       sideBySideImages: sideBySideGroups,
       blockMathExpressions: mathBlocks,
       callouts: calloutStore,
+      interactives: interactiveStore,
       footnotes: footnoteStore,
     }
   }, [content])
@@ -778,8 +813,8 @@ export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
   }, [content])
 
   const customComponents = useMemo(
-    () => createCustomComponents(blockMathExpressions, callouts, footnotes),
-    [blockMathExpressions, callouts, footnotes],
+    () => createCustomComponents(blockMathExpressions, callouts, footnotes, interactives),
+    [blockMathExpressions, callouts, footnotes, interactives],
   )
 
   return (
