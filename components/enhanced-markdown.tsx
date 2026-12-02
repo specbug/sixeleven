@@ -13,6 +13,7 @@ import { ClaudeDisclaimer } from "./ui/ClaudeDisclaimer"
 import { PLATE, PLATE_CAPTION, PLATE_OUTER } from "./plate"
 import { penFor, rehypePencil } from "@/lib/pencil"
 import { rehypeOpening, remarkSmartQuotes } from "@/lib/typography"
+import AbnormalMark from "@/components/AbnormalMark"
 
 // Links: the red pencil. Ink text over a hand-drawn cinnabar stroke (see .pen in
 // globals.css). The stroke variant arrives as data-pen from rehypePencil; links rendered
@@ -25,6 +26,8 @@ export const MarkdownLink = ({ href, children, node, ...props }: any) => {
   const isExternal = href.startsWith("http")
   // A link to Fern, the body face, is followed by its leaf (see .fern-leaf in globals.css)
   const isFern = /^https?:\/\/(www\.)?djr\.com\/fern\/?$/.test(href)
+  // A link to Abnormal, where Rishit works, is set as its wordmark
+  const isAbnormal = /^https?:\/\/(www\.)?abnormal\.ai\/?$/.test(href)
 
   return (
     <>
@@ -36,7 +39,7 @@ export const MarkdownLink = ({ href, children, node, ...props }: any) => {
         {...props}
         className="pen"
       >
-        {children}
+        {isAbnormal ? <AbnormalMark /> : children}
       </a>
       {isFern && <span className="fern-leaf" aria-hidden="true" />}
     </>
