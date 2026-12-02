@@ -575,12 +575,14 @@ function alignMarginNotes() {
     const parentTop = parent.getBoundingClientRect().top
     const noteBox = note.getBoundingClientRect()
     let top = anchor.getBoundingClientRect().bottom - parentTop - (own.getBoundingClientRect().bottom - noteBox.top)
-    // The lowest margin item that starts above this note and reaches into it
+    // The lowest margin item before this one (in reading order) that starts at or above it
+    // and reaches into it. "At" matters: two notes cited on the same line start level.
     let floor = -Infinity
     document.querySelectorAll<HTMLElement>("[data-note], [data-margin]").forEach((other) => {
       if (other === note || other.offsetWidth === 0) return
+      if (!(other.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING)) return
       const r = other.getBoundingClientRect()
-      if (Math.abs(r.left - noteBox.left) < 4 && r.top < parentTop + top) floor = Math.max(floor, r.bottom)
+      if (Math.abs(r.left - noteBox.left) < 4 && r.top <= parentTop + top) floor = Math.max(floor, r.bottom)
     })
     if (floor + 8 > parentTop + top) top = floor + 8 - parentTop
     note.style.top = `${top}px`
