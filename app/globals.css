@@ -166,6 +166,32 @@
     }
   }
 
+  /* The interactive planet-or-binary figure (components/FakeBinary.tsx): warm stars, as in the
+     post's other transit figures, and a plain slider in ink */
+  .fake-binary {
+    --star-c: oklch(0.955 0.045 85);
+    --star-e: oklch(0.8 0.12 62);
+  }
+  .dark .fake-binary {
+    --star-c: oklch(0.94 0.06 85);
+    --star-e: oklch(0.64 0.13 52);
+  }
+  .fake-binary input[type="range"] {
+    flex: 1;
+    max-width: 260px;
+    height: 18px;
+    background: transparent;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .fake-binary input[type="range"]::-webkit-slider-runnable-track { height: 1px; background: var(--ink-3); }
+  .fake-binary input[type="range"]::-moz-range-track { height: 1px; background: var(--ink-3); }
+  .fake-binary input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5.5px; background: var(--ink); border: 0; border-radius: 0; }
+  .fake-binary input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; background: var(--ink); border: 0; border-radius: 0; }
+  .fake-binary-plot { touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; outline: none; }
+  .fake-binary-plot:focus-visible, .fake-binary input[type="range"]:focus-visible { outline: 1.5px solid var(--ultramarine); outline-offset: 3px; }
+
   /* The cap's key: a link laid over the cap that names the letter in plain type and the
      typeface, on hover or focus. A Lombardic C or M is not everyone's C or M. Pointer
      devices only: on a touch screen a tap on the cap would leave the page */

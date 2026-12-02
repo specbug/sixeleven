@@ -63,6 +63,7 @@ The app uses Next.js 15 App Router:
 - `icons.tsx` - 20×20 line icons, 1.5px stroke
 - Margin notes (≥1280px) light up with the numeral that cites them: pointing at either marks both numerals in ultramarine and brings the note's text to full ink (CSS only, in `app/globals.css` after `.note-num`)
 - `Doodle.tsx` - Line drawings in the notes margin (≥1280px), in red pencil; `{{doodle:NAME}}` on its own line puts one beside the next paragraph
+- `FakeBinary.tsx` - The exoplanet post's interactive figure: the planet's fitted transit against the best eclipsing-binary fake for a companion size the reader picks, over the four TESS transits; fits precomputed in `content/data/tic402710280-binary.json`. Placed with `{{interactive:fake-binary|caption}}`, which `enhanced-markdown.tsx` lifts out before parsing (so the caption can hold links) and sets on a plate with its caption in the margin
 - `AboutPortrait.tsx` - The About page portrait: a tilted cushion (superellipse clip), broken red-pencil marks drawn from a seed, the tagline as its caption
 
 **UI Components:**
@@ -129,3 +130,4 @@ Custom markdown features available in posts:
 - Callouts: `{{callout:info|Your message}}` or `{{callout:warning|Your message}}`
 - Colored text: `{{color:#FF0000|Red text}}`
 - Margin doodle: `{{doodle:triceratops}}` on its own line, before the paragraph it belongs to
+- Interactive figure: `{{interactive:fake-binary|caption}}` on its own line (the caption may contain markdown links)
