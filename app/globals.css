@@ -516,6 +516,31 @@
     color: var(--cinnabar);
   }
 
+  /* A margin note and the numeral that cites it light up together: pointing at either (or
+     tabbing to a link inside the note) marks both numerals in ultramarine, the reader's
+     position, and brings the note's text up to full ink. Only where notes sit in the
+     margin; narrower, a note already follows its paragraph. The numeral in the text is the
+     note's previous sibling (see the sup component in enhanced-markdown.tsx). */
+  @media (min-width: 1280px) {
+    [data-note],
+    [data-note] .note-num,
+    sup.note-num {
+      transition: color 150ms var(--ease), background-color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+    sup.note-num:hover,
+    sup.note-num:has(+ [data-note]:is(:hover, :focus-within)),
+    sup.note-num:hover + [data-note] .note-num,
+    [data-note]:is(:hover, :focus-within) .note-num {
+      color: var(--ultramarine);
+      background-color: color-mix(in oklch, var(--ultramarine) 16%, transparent);
+      box-shadow: 0 0 0 2px color-mix(in oklch, var(--ultramarine) 16%, transparent);
+    }
+    sup.note-num:hover + [data-note],
+    [data-note]:is(:hover, :focus-within) {
+      color: var(--ink);
+    }
+  }
+
   /* Callouts and asides: a red-pencil edge in the margin of the text and a label in the
      same red, on the bare paper. The label's word carries the type. */
   .callout {
