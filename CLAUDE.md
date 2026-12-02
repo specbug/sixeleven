@@ -61,6 +61,7 @@ The app uses Next.js 15 App Router:
 - `RunningHead.tsx` - Below 1280px, a slim strip at the top once past the title: current section and minutes left (the Rule's readout), over a hairline that fills with the distance read
 - `plate.ts` - Classes for figure plates and their captions (captions move to the notes margin at ≥1280px)
 - `icons.tsx` - 20×20 line icons, 1.5px stroke
+- Margin notes (≥1280px) light up with the numeral that cites them: pointing at either marks both numerals in ultramarine and brings the note's text to full ink (CSS only, in `app/globals.css` after `.note-num`)
 - `Doodle.tsx` - Line drawings in the notes margin (≥1280px), in red pencil; `{{doodle:NAME}}` on its own line puts one beside the next paragraph
 - `AboutPortrait.tsx` - The About page portrait: a tilted cushion (superellipse clip), broken red-pencil marks drawn from a seed, the tagline as its caption
 
