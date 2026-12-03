@@ -5,6 +5,7 @@ import "./pencil.css"
 import Navigation from "@/components/Navigation"
 import Footer from "@/components/Footer"
 import { rSans, headingFont, flex, monoFont, monoSymbols, mathFont, logoFont, fern, fernAvailable, dropcap, dropcapAvailable } from "@/lib/fonts"
+import StaleTabGuard from "@/components/StaleTabGuard"
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
@@ -86,6 +87,7 @@ export default function RootLayout({
           </div>
         </main>
         <Footer />
+        <StaleTabGuard />
         <Analytics />
         <SpeedInsights />
       </body>

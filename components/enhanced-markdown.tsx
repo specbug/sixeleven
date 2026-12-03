@@ -1,6 +1,8 @@
-"use client"
-
-import { useEffect, useMemo } from "react"
+// A document's body, rendered when the site is built: markdown, code highlighting and maths
+// all become finished markup here, on the server, so a reader's browser receives the page
+// itself and nothing to assemble it with. This file must stay a server component. What
+// runs in the browser is small and separate: MarginNotes (sidenote alignment), next/image,
+// and any interactive figure a post places.
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import Image from "next/image"
@@ -10,11 +12,15 @@ import React, { Fragment } from "react"
 import { CreativeCommons } from "./ui/CreativeCommons"
 import { Doodle } from "./Doodle"
 import { ClaudeDisclaimer } from "./ui/ClaudeDisclaimer"
-import { PLATE, PLATE_CAPTION, PLATE_OUTER } from "./plate"
+import { IMAGE_QUALITY, PLATE, PLATE_CAPTION, PLATE_OUTER, PLATE_WIDTH } from "./plate"
 import { penFor, rehypePencil } from "@/lib/pencil"
 import { rehypeOpening, remarkSmartQuotes } from "@/lib/typography"
 import AbnormalMark from "@/components/AbnormalMark"
 import dynamic from "next/dynamic"
+import MarginNotes from "./MarginNotes"
+import YouTube from "./YouTube"
+import { imageMeta } from "@/lib/image-meta"
+import { youtubeStill, type Still } from "@/lib/youtube"
 
 // Interactive figures, each loaded only on a page that uses it
 const FakeBinary = dynamic(() => import("@/components/FakeBinary"))
@@ -162,6 +168,8 @@ const createCustomComponents = (
   callouts: Array<{ type: "info" | "warning" | "error"; label?: string; text: string }>,
   footnotes: Record<string, string>,
   interactives: Array<{ name: string; caption?: string }> = [],
+  eager?: string,
+  stills: Record<string, Still> = {},
 ) => ({
   p: ({ children, node, ...props }: any) => {
     if (Array.isArray(children)) {
@@ -192,14 +200,7 @@ const createCustomComponents = (
               return (
                 <span key={`youtube-${index}`} className={PLATE_OUTER}>
                   <span className={PLATE}>
-                    <iframe
-                      src={`https://www.youtube.com/embed/${videoId}`}
-                      title="YouTube video player"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      loading="lazy"
-                      className="block w-full aspect-video"
-                    ></iframe>
+                    <YouTube id={videoId} title="YouTube video" still={stills[videoId]} />
                   </span>
                 </span>
               )
@@ -291,14 +292,7 @@ const createCustomComponents = (
           return (
             <div className={PLATE_OUTER}>
               <div className={PLATE}>
-                <iframe
-                  src={`https://www.youtube.com/embed/${videoId}`}
-                  title={caption || "YouTube video player"}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  loading="lazy"
-                  className="block w-full aspect-video"
-                ></iframe>
+                <YouTube id={videoId} title={caption?.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") || "YouTube video"} still={stills[videoId]} />
               </div>
               {caption && (
                 <span className={PLATE_CAPTION} data-margin>
@@ -438,7 +432,16 @@ const createCustomComponents = (
       console.error("Error parsing image dimensions:", error)
     }
 
-    const isGif = finalSrc.toLowerCase().endsWith(".gif")
+    // The file's real proportions, where they can be read, so the figure holds its place
+    // before it loads (the drawn size is unchanged: the width as given, the height from
+    // the file). An animation is served as the file it is.
+    const meta = imageMeta(finalSrc)
+    if (meta) height = Math.round((width * meta.height) / meta.width)
+    const animated = meta?.animated || finalSrc.toLowerCase().endsWith(".gif")
+    // The widest the figure is drawn, for the browser to pick a file by: the plate's inner
+    // width (see plate.ts) or the figure's own, whichever is less
+    const shown = Math.min(width, maxWidth ?? Infinity)
+    const sizes = `(min-width: 1024px) ${Math.min(shown, PLATE_WIDTH.lg)}px, (min-width: 768px) ${Math.min(shown, PLATE_WIDTH.md)}px, ${shown < 320 ? `${shown}px` : PLATE_WIDTH.phone}`
 
     // `![alt::caption](src)` puts a caption under the plate
     return (
@@ -449,9 +452,17 @@ const createCustomComponents = (
             alt={imageAlt}
             width={width}
             height={height}
-            unoptimized={src.startsWith("http") || isGif}
+            sizes={sizes}
+            quality={IMAGE_QUALITY}
+            priority={finalSrc === eager}
+            unoptimized={src.startsWith("http") || animated}
             className="block mx-auto h-auto max-w-full"
-            style={maxWidth ? { maxWidth: `min(100%, ${maxWidth}px)` } : undefined}
+            style={{
+              // The file's own proportions, so the figure's height does not depend on
+              // which resized copy the browser chose
+              ...(meta && { aspectRatio: `${meta.width} / ${meta.height}` }),
+              ...(maxWidth && { maxWidth: `min(100%, ${maxWidth}px)` }),
+            }}
           />
         </span>
         {caption && (
@@ -588,40 +599,12 @@ const createCustomComponents = (
   hr: ({ node, ...props }: any) => <hr className="my-12 border-t border-[var(--rule)]" {...props} />,
 })
 
-// Puts each sidenote's first baseline on the baseline of the line that cites it. Both
-// baselines come from zero-size inline-blocks, whose bottom edge is the baseline of their
-// line: one just before the citing numeral, one at the start of the note. A note that
-// would overlap the note or caption above it moves down just far enough to clear it.
-function alignMarginNotes() {
-  document.querySelectorAll<HTMLElement>("[data-note]").forEach((note) => {
-    const anchor = document.querySelector<HTMLElement>(`[data-note-anchor="${note.dataset.note}"]`)
-    const own = note.querySelector<HTMLElement>("[data-note-baseline]")
-    const parent = note.offsetParent as HTMLElement | null
-    if (!anchor || !own || !parent || note.offsetWidth === 0) return
-    note.style.top = "0px"
-    const parentTop = parent.getBoundingClientRect().top
-    const noteBox = note.getBoundingClientRect()
-    let top = anchor.getBoundingClientRect().bottom - parentTop - (own.getBoundingClientRect().bottom - noteBox.top)
-    // The lowest margin item before this one (in reading order) that starts at or above it
-    // and reaches into it. "At" matters: two notes cited on the same line start level.
-    let floor = -Infinity
-    document.querySelectorAll<HTMLElement>("[data-note], [data-margin]").forEach((other) => {
-      if (other === note || other.offsetWidth === 0) return
-      if (!(other.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING)) return
-      const r = other.getBoundingClientRect()
-      if (Math.abs(r.left - noteBox.left) < 4 && r.top <= parentTop + top) floor = Math.max(floor, r.bottom)
-    })
-    if (floor + 8 > parentTop + top) top = floor + 8 - parentTop
-    note.style.top = `${top}px`
-  })
-}
-
 interface EnhancedMarkdownProps {
   content: string
 }
 
-export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
-  const { processedContent, captionedImages, sideBySideImages, blockMathExpressions, callouts, interactives, footnotes } = useMemo(() => {
+export async function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
+  const { processedContent, captionedImages, sideBySideImages, blockMathExpressions, callouts, interactives, footnotes } = (() => {
     // Footnote definitions, keyed by label, so markers can show them as sidenotes
     const footnoteStore: Record<string, string> = {}
     for (const m of content.matchAll(/^\[\^([^\]]+)\]:[ \t]*(.+)$/gm)) footnoteStore[m[1]] = m[2].trim()
@@ -797,31 +780,24 @@ export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
       interactives: interactiveStore,
       footnotes: footnoteStore,
     }
-  }, [content])
+  })()
 
-  useEffect(() => {
-    alignMarginNotes()
-    document.fonts?.ready.then(alignMarginNotes)
-    window.addEventListener("resize", alignMarginNotes)
-    // Images and math change line positions as they load
-    const ro = new ResizeObserver(() => alignMarginNotes())
-    ro.observe(document.body)
-    return () => {
-      window.removeEventListener("resize", alignMarginNotes)
-      ro.disconnect()
-    }
-  }, [content])
+  // A figure in a document's opening lines is on the first screen: it loads with the page.
+  // Every later one loads as the reader nears it.
+  const first = processedContent.slice(0, 600).match(/!\[[^\]]*\]\(([^)?\s]+)/)?.[1]
 
-  const customComponents = useMemo(
-    () => createCustomComponents(blockMathExpressions, callouts, footnotes, interactives),
-    [blockMathExpressions, callouts, footnotes, interactives],
-  )
+  // The still each video shows before it is played
+  const videos = [...new Set(Array.from(content.matchAll(/{{youtube:([^}|]+)/g), (m) => m[1]))]
+  const stills = Object.fromEntries(await Promise.all(videos.map(async (id) => [id, await youtubeStill(id)] as const)))
+
+  const customComponents = createCustomComponents(blockMathExpressions, callouts, footnotes, interactives, first, stills)
 
   return (
     <Fragment>
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkSmartQuotes]} rehypePlugins={[rehypePencil, rehypeOpening]} components={customComponents}>
         {processedContent}
       </ReactMarkdown>
+      {Object.keys(footnotes).length > 0 && <MarginNotes />}
 
       {/* Captioned images */}
       {captionedImages.map((img, index) => (

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import type { TOCItem } from "@/lib/mdx"
+import { useReading } from "@/lib/reading-position"
 
 // Strip inline markdown so section names read as plain words
 const plain = (text: string) => text.replace(/[`*_]/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
@@ -19,48 +20,14 @@ export default function RunningHead({ headings, readingTime }: { headings: TOCIt
     return atTop.length >= 3 ? atTop : headings.filter((h) => h.level <= top + 1)
   }, [headings, top])
 
-  const [progress, setProgress] = useState(0)
-  const [current, setCurrent] = useState(-1)
-  const [shown, setShown] = useState(false)
+  const ids = useMemo(() => sections.map((s) => s.id), [sections])
+  // The same reading line as the Rule; shown once the body has reached the top and the
+  // title is behind
+  const { progress, current, pastTitle: shown } = useReading(ids, "(max-width: 1279.98px)")
   const [title, setTitle] = useState("")
-
   useEffect(() => {
-    const content = document.querySelector<HTMLElement>("[data-post-body]")
-    if (!content) return
     setTitle(document.querySelector("h1")?.textContent?.trim() ?? "")
-    let frame = 0
-
-    // The same reading line as the Rule: a third of the way down the viewport, sliding to
-    // its bottom as the page nears its end, so the last lines still count as read
-    const update = () => {
-      frame = 0
-      const box = content.getBoundingClientRect()
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      const through = Math.min(1, window.scrollY / maxScroll)
-      const line = window.innerHeight * (0.33 + 0.67 * through)
-      setProgress(Math.min(1, Math.max(0, (line - box.top) / Math.max(1, box.height))))
-      setShown(box.top < 64) // the body has reached the top: the title is behind
-      let idx = -1
-      sections.forEach((s, i) => {
-        const el = document.getElementById(s.id)
-        if (el && el.getBoundingClientRect().top <= line) idx = i
-      })
-      setCurrent(idx)
-    }
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-
-    update()
-    document.fonts?.ready.then(update)
-    window.addEventListener("scroll", onScroll, { passive: true })
-    window.addEventListener("resize", onScroll)
-    return () => {
-      window.removeEventListener("scroll", onScroll)
-      window.removeEventListener("resize", onScroll)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [sections])
+  }, [])
 
   const minutes = readingTime ? Math.max(0, readingTime * (1 - progress)) : null
   const readout = minutes === null ? null : progress >= 0.995 ? "fin" : minutes < 1 ? "under 1 min left" : `${Math.ceil(minutes)} min left`

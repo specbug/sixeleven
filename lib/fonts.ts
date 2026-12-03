@@ -20,6 +20,9 @@ export const rSans = localFont({
   ],
   display: "swap",
   variable: "--font-rsans",
+  // Not preloaded: no index page draws its first screen with R Sans, and the italic is never
+  // on a first screen, so each file is fetched where a page first uses it
+  preload: false,
 })
 
 // Titles and headings: Google Sans (OFL), the Text design (opsz pinned to 17, grade 0)
@@ -63,9 +66,10 @@ export const monoFont = localFont({
 
 // Symbols JetBrains Mono lacks: R Mono, Rishit's own, fills in Misc Symbols and Dingbats
 // (the Claude disclaimer's spinner stars, for one) after JetBrains Mono. The unicode-range means browsers fetch it only on a page that uses one
-// of those characters, and not at all on a Mac, where Menlo has them. File unchanged.
+// of those characters, and not at all on a Mac, where Menlo has them. The served file is
+// R Mono cut down to that range (scripts/subset-fonts.sh).
 export const monoSymbols = localFont({
-  src: "../public/fonts/RMono-Regular.woff2",
+  src: "../public/fonts/RMono-Symbols.woff2",
   weight: "400",
   display: "swap",
   variable: "--font-mono-symbols",
@@ -87,9 +91,10 @@ export const mathFont = localFont({
   adjustFontFallback: false,
 })
 
-// The wordmark: Et Book Bold, line figures.
+// The wordmark: Et Book Bold, line figures. The served file holds only the letters of
+// "sixeleven" (scripts/subset-fonts.sh), so set nothing else in it.
 export const logoFont = localFont({
-  src: "../public/fonts/Et Book Bold Line Figures.woff",
+  src: "../public/fonts/ETBook-Bold-Wordmark.woff2",
   display: "block",
   variable: "--font-logo",
   preload: true,
