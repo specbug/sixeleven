@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react"
 import type { TOCItem } from "@/lib/mdx"
+import { useReading } from "@/lib/reading-position"
 
 // Strip inline markdown so section names read as plain words
 const plain = (text: string) => text.replace(/[`*_]/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
@@ -25,74 +26,24 @@ export default function Rule({ headings, readingTime }: { headings: TOCItem[]; r
     return atTop.length >= 3 ? atTop : headings.filter((h) => h.level <= top + 1)
   }, [headings, top])
 
-  const rootRef = useRef<HTMLElement>(null)
+  const ids = useMemo(() => sections.map((s) => s.id), [sections])
   const scaleRef = useRef<HTMLDivElement>(null)
   const nameRefs = useRef<(HTMLAnchorElement | null)[]>([])
   const [height, setHeight] = useState(0)
-  const [progress, setProgress] = useState(0)
-  const [scrolled, setScrolled] = useState(false)
-  const [marks, setMarks] = useState<number[]>([]) // section starts, 0–1
   const [nameY, setNameY] = useState<number[]>([]) // laid-out name positions, px
-  const [current, setCurrent] = useState(-1)
-
   // Where each section starts within the post, and how far through it the reader is
+  const { progress, scrolled, marks, current } = useReading(ids, "(min-width: 1280px)")
+
+  // The scale's own height follows the viewport
   useEffect(() => {
-    // The scale maps the post's body; its hover zone spans the whole article
-    const article = rootRef.current?.parentElement
-    const content = article?.querySelector<HTMLElement>("[data-post-body]") ?? article
-    if (!content) return
-    let frame = 0
-
-    const update = () => {
-      frame = 0
-      const box = content.getBoundingClientRect()
-      // The reading line starts a third of the way down the viewport and slides to its
-      // bottom as the page scrolls to its end, so the last lines of a post, which can never
-      // scroll up to the one-third mark, still count as read: progress reaches 1 at the end
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
-      const through = Math.min(1, window.scrollY / maxScroll)
-      const line = window.innerHeight * (0.33 + 0.67 * through)
-      setProgress(Math.min(1, Math.max(0, (line - box.top) / Math.max(1, box.height))))
-      setScrolled(window.scrollY > 8)
-      let idx = -1 // none until the first heading crosses the reading line
-      sections.forEach((s, i) => {
-        const el = document.getElementById(s.id)
-        if (el && el.getBoundingClientRect().top <= line) idx = i
-      })
-      setCurrent(idx)
-    }
-
-    const measure = () => {
-      const box = content.getBoundingClientRect()
-      const start = box.top + window.scrollY
-      const span = Math.max(1, box.height)
-      setMarks(
-        sections.map((s) => {
-          const el = document.getElementById(s.id)
-          return el ? Math.min(1, Math.max(0, (el.getBoundingClientRect().top + window.scrollY - start) / span)) : 0
-        }),
-      )
-      setHeight(scaleRef.current?.clientHeight ?? 0)
-      update()
-    }
-
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update)
-    }
-
+    const scale = scaleRef.current
+    if (!scale) return
+    const measure = () => setHeight(scale.clientHeight)
     measure()
-    document.fonts?.ready.then(measure)
     const ro = new ResizeObserver(measure)
-    ro.observe(content)
-    window.addEventListener("scroll", onScroll, { passive: true })
-    window.addEventListener("resize", measure)
-    return () => {
-      ro.disconnect()
-      window.removeEventListener("scroll", onScroll)
-      window.removeEventListener("resize", measure)
-      if (frame) cancelAnimationFrame(frame)
-    }
-  }, [sections])
+    ro.observe(scale)
+    return () => ro.disconnect()
+  }, [sections.length])
 
   // Names sit at their true positions, each pushed down only as far as it must go to
   // clear the one above
@@ -117,7 +68,6 @@ export default function Rule({ headings, readingTime }: { headings: TOCItem[]; r
 
   return (
     <nav
-      ref={rootRef}
       aria-label="Contents"
       className="group hidden xl:block absolute top-0 right-full h-full mr-[104px] w-[calc((100vw-640px)/2-104px)]"
     >

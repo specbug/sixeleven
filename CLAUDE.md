@@ -64,6 +64,8 @@ The app uses Next.js 15 App Router:
 - `plate.ts` - Classes for figure plates and their captions (captions move to the notes margin at ≥1280px), and the widths media is drawn at (`PLATE_WIDTH`, `PLATE_SIZES`) for an image's `sizes`
 - `YouTube.tsx` - `{{youtube:ID}}` as a still and a play button in the player's 16:9 box; the YouTube player loads only when play is pressed
 - `lib/image-meta.ts` - Reads a figure's real size (and whether it is animated) from its file at build time, so figures hold their place before they load
+- `lib/reading-position.ts` - `useReading`: the reader's position in a post for the Rule and the running head. Only the one on screen tracks, and the page is measured on layout changes, never during scroll
+- `StaleTabGuard.tsx`, `lib/stale-tab.ts`, `app/error.tsx` - A tab left open across a deploy asks for scripts that no longer exist; that failure becomes a normal page load of the link the reader clicked
 - `icons.tsx` - 20×20 line icons, 1.5px stroke
 - Margin notes (≥1280px) light up with the numeral that cites them: pointing at either marks both numerals in ultramarine and brings the note's text to full ink (CSS only, in `app/globals.css` after `.note-num`)
 - `Doodle.tsx` - Line drawings in the notes margin (≥1280px), in red pencil; `{{doodle:NAME}}` on its own line puts one beside the next paragraph
