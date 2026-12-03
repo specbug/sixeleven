@@ -62,7 +62,7 @@ The app uses Next.js 15 App Router:
 - `TableOfContents.tsx` - Collapsed "Contents" toggle below 1280px
 - `RunningHead.tsx` - Below 1280px, a slim strip at the top once past the title: current section and minutes left (the Rule's readout), over a hairline that fills with the distance read
 - `plate.ts` - Classes for figure plates and their captions (captions move to the notes margin at ≥1280px), and the widths media is drawn at (`PLATE_WIDTH`, `PLATE_SIZES`) for an image's `sizes`
-- `YouTube.tsx` - `{{youtube:ID}}` as a still and a play button in the player's 16:9 box; the YouTube player loads only when play is pressed
+- `YouTube.tsx` - `{{youtube:ID}}` as a still and a play button in the player's 16:9 box; the YouTube player loads only when play is pressed. `lib/youtube.ts` picks the still at build time (the 1280px one where the video has it)
 - `lib/image-meta.ts` - Reads a figure's real size (and whether it is animated) from its file at build time, so figures hold their place before they load
 - `lib/reading-position.ts` - `useReading`: the reader's position in a post for the Rule and the running head. Only the one on screen tracks, and the page is measured on layout changes, never during scroll
 - `StaleTabGuard.tsx`, `lib/stale-tab.ts`, `app/error.tsx` - A tab left open across a deploy asks for scripts that no longer exist; that failure becomes a normal page load of the link the reader clicked
@@ -113,7 +113,8 @@ tags: ["tag1", "tag2"]
 
 The Next.js config (`next.config.mjs`) has:
 - ESLint and TypeScript errors ignored during builds (`ignoreDuringBuilds: true`, `ignoreBuildErrors: true`)
-- Unoptimized images
+- Image optimisation on, with 720 and 1440 added to the size list (a figure on its plate at 1x and 2x) and qualities 75 and 90
+- `/images` cached for a day in the browser, then stale-while-revalidate
 - Experimental features: parallel builds and webpack worker enabled
 - Merges with `v0-user-next.config.mjs` if present
 

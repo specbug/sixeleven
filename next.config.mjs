@@ -34,12 +34,10 @@ const nextConfig = {
       },
     ]
   },
-  // Old URLs that search engines and links still carry: the renamed homelab post, and the
-  // PND post whose gallery now lives at /pnd.
+  // Old URLs that search engines and links still carry: the renamed homelab post.
   async redirects() {
     return [
       { source: '/blog/old-macbook-new-tricks', destination: '/blog/homelab-jellyfin-proxmox', permanent: true },
-      { source: '/blog/post-narrative-depression', destination: '/pnd', permanent: true },
     ]
   },
   turbopack: {
