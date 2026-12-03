@@ -46,13 +46,15 @@ The app uses Next.js 15 App Router:
 ### Component Architecture
 
 **Key Components:**
-- `enhanced-markdown.tsx` - Custom markdown renderer with support for:
+- `enhanced-markdown.tsx` - Custom markdown renderer. A server component: a document's body (markdown, code highlighting, maths) is rendered when the site is built and reaches the reader as finished markup, with no markdown parser, highlighter or KaTeX in the browser. Keep it and what it imports free of `"use client"` and hooks; anything that must run in the browser goes in its own small client component (`MarginNotes.tsx`, `FakeBinary.tsx`, `ClaudeDisclaimer.tsx`). Supports:
   - Block and inline LaTeX math expressions
   - YouTube embeds via `{{youtube:VIDEO_ID}}`
   - Colored text via `{{color:COLOR|TEXT}}`
   - Info/warning callouts via `{{callout:TYPE|TEXT}}`
   - Creative Commons attribution
-- `code-block.tsx` - Code blocks via Prism; syntax tinted from the four pigments (`--code-*` tokens)
+- `code-block.tsx` - Code blocks, tokenised with Prism at build time (`lib/highlight.ts`); syntax tinted from the four pigments (`--code-*` tokens)
+- `lib/math.ts` - Maths at build time: KaTeX to MathML, bold and double-struck runs rewritten as Unicode alphanumerics, table alignment copied onto cells for Chrome. `components/ui/LaTeX-alt.tsx` places the result
+- `MarginNotes.tsx` - The one script a document's body needs: lines each margin note up with the line that cites it (≥1280px). Mounted only where a document has notes
 - `Navigation.tsx` - Site navigation header
 - `Footer.tsx` - Site footer
 - `PostListItem.tsx` - One post entry, shared by home, blog and archive

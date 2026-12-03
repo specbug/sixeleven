@@ -1,6 +1,8 @@
-"use client"
-
-import { useEffect, useMemo } from "react"
+// A document's body, rendered when the site is built: markdown, code highlighting and maths
+// all become finished markup here, on the server, so a reader's browser receives the page
+// itself and nothing to assemble it with. This file must stay a server component. What
+// runs in the browser is small and separate: MarginNotes (sidenote alignment), next/image,
+// and any interactive figure a post places.
 import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import Image from "next/image"
@@ -15,6 +17,7 @@ import { penFor, rehypePencil } from "@/lib/pencil"
 import { rehypeOpening, remarkSmartQuotes } from "@/lib/typography"
 import AbnormalMark from "@/components/AbnormalMark"
 import dynamic from "next/dynamic"
+import MarginNotes from "./MarginNotes"
 
 // Interactive figures, each loaded only on a page that uses it
 const FakeBinary = dynamic(() => import("@/components/FakeBinary"))
@@ -588,40 +591,12 @@ const createCustomComponents = (
   hr: ({ node, ...props }: any) => <hr className="my-12 border-t border-[var(--rule)]" {...props} />,
 })
 
-// Puts each sidenote's first baseline on the baseline of the line that cites it. Both
-// baselines come from zero-size inline-blocks, whose bottom edge is the baseline of their
-// line: one just before the citing numeral, one at the start of the note. A note that
-// would overlap the note or caption above it moves down just far enough to clear it.
-function alignMarginNotes() {
-  document.querySelectorAll<HTMLElement>("[data-note]").forEach((note) => {
-    const anchor = document.querySelector<HTMLElement>(`[data-note-anchor="${note.dataset.note}"]`)
-    const own = note.querySelector<HTMLElement>("[data-note-baseline]")
-    const parent = note.offsetParent as HTMLElement | null
-    if (!anchor || !own || !parent || note.offsetWidth === 0) return
-    note.style.top = "0px"
-    const parentTop = parent.getBoundingClientRect().top
-    const noteBox = note.getBoundingClientRect()
-    let top = anchor.getBoundingClientRect().bottom - parentTop - (own.getBoundingClientRect().bottom - noteBox.top)
-    // The lowest margin item before this one (in reading order) that starts at or above it
-    // and reaches into it. "At" matters: two notes cited on the same line start level.
-    let floor = -Infinity
-    document.querySelectorAll<HTMLElement>("[data-note], [data-margin]").forEach((other) => {
-      if (other === note || other.offsetWidth === 0) return
-      if (!(other.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING)) return
-      const r = other.getBoundingClientRect()
-      if (Math.abs(r.left - noteBox.left) < 4 && r.top <= parentTop + top) floor = Math.max(floor, r.bottom)
-    })
-    if (floor + 8 > parentTop + top) top = floor + 8 - parentTop
-    note.style.top = `${top}px`
-  })
-}
-
 interface EnhancedMarkdownProps {
   content: string
 }
 
 export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
-  const { processedContent, captionedImages, sideBySideImages, blockMathExpressions, callouts, interactives, footnotes } = useMemo(() => {
+  const { processedContent, captionedImages, sideBySideImages, blockMathExpressions, callouts, interactives, footnotes } = (() => {
     // Footnote definitions, keyed by label, so markers can show them as sidenotes
     const footnoteStore: Record<string, string> = {}
     for (const m of content.matchAll(/^\[\^([^\]]+)\]:[ \t]*(.+)$/gm)) footnoteStore[m[1]] = m[2].trim()
@@ -797,31 +772,16 @@ export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
       interactives: interactiveStore,
       footnotes: footnoteStore,
     }
-  }, [content])
+  })()
 
-  useEffect(() => {
-    alignMarginNotes()
-    document.fonts?.ready.then(alignMarginNotes)
-    window.addEventListener("resize", alignMarginNotes)
-    // Images and math change line positions as they load
-    const ro = new ResizeObserver(() => alignMarginNotes())
-    ro.observe(document.body)
-    return () => {
-      window.removeEventListener("resize", alignMarginNotes)
-      ro.disconnect()
-    }
-  }, [content])
-
-  const customComponents = useMemo(
-    () => createCustomComponents(blockMathExpressions, callouts, footnotes, interactives),
-    [blockMathExpressions, callouts, footnotes, interactives],
-  )
+  const customComponents = createCustomComponents(blockMathExpressions, callouts, footnotes, interactives)
 
   return (
     <Fragment>
       <ReactMarkdown remarkPlugins={[remarkGfm, remarkSmartQuotes]} rehypePlugins={[rehypePencil, rehypeOpening]} components={customComponents}>
         {processedContent}
       </ReactMarkdown>
+      {Object.keys(footnotes).length > 0 && <MarginNotes />}
 
       {/* Captioned images */}
       {captionedImages.map((img, index) => (

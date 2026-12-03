@@ -1,5 +1,3 @@
-"use client"
-
 import Image from "next/image"
 import { Inline } from "./enhanced-markdown"
 import { PLATE, PLATE_CAPTION, PLATE_OUTER } from "./plate"
