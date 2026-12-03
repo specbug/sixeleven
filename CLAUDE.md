@@ -61,7 +61,9 @@ The app uses Next.js 15 App Router:
 - `Rule.tsx` - The reading instrument in the left margin of posts (≥1280px): minute and section ticks, distance read, current position, minutes left. Full strength at the top of the page, 55% once scrolled, full again on hover or focus
 - `TableOfContents.tsx` - Collapsed "Contents" toggle below 1280px
 - `RunningHead.tsx` - Below 1280px, a slim strip at the top once past the title: current section and minutes left (the Rule's readout), over a hairline that fills with the distance read
-- `plate.ts` - Classes for figure plates and their captions (captions move to the notes margin at ≥1280px)
+- `plate.ts` - Classes for figure plates and their captions (captions move to the notes margin at ≥1280px), and the widths media is drawn at (`PLATE_WIDTH`, `PLATE_SIZES`) for an image's `sizes`
+- `YouTube.tsx` - `{{youtube:ID}}` as a still and a play button in the player's 16:9 box; the YouTube player loads only when play is pressed
+- `lib/image-meta.ts` - Reads a figure's real size (and whether it is animated) from its file at build time, so figures hold their place before they load
 - `icons.tsx` - 20×20 line icons, 1.5px stroke
 - Margin notes (≥1280px) light up with the numeral that cites them: pointing at either marks both numerals in ultramarine and brings the note's text to full ink (CSS only, in `app/globals.css` after `.note-num`)
 - `Doodle.tsx` - Line drawings in the notes margin (≥1280px), in red pencil; `{{doodle:NAME}}` on its own line puts one beside the next paragraph
@@ -126,6 +128,10 @@ When adding new blog posts:
 2. Add proper frontmatter with all required fields
 3. The slug is automatically derived from the filename
 4. Posts are automatically sorted by date (newest first)
+
+Figures:
+- Images are resized by Next to the width they are drawn at (`sizes` from `plate.ts`, quality 90). The cover and a figure in a post's first lines load with the page; the rest load as the reader nears them.
+- Animations are lossless animated WebP, not GIF: `python3 scripts/gif-to-webp.py public/images/x.gif` converts one and checks it frame by frame against the original. Do not convert animations to video: 4:2:0 video measurably softens coloured text and line art.
 
 Custom markdown features available in posts:
 - LaTeX: `$$...$$` for block math, `$...$` for inline math

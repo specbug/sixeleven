@@ -12,12 +12,14 @@ import React, { Fragment } from "react"
 import { CreativeCommons } from "./ui/CreativeCommons"
 import { Doodle } from "./Doodle"
 import { ClaudeDisclaimer } from "./ui/ClaudeDisclaimer"
-import { PLATE, PLATE_CAPTION, PLATE_OUTER } from "./plate"
+import { IMAGE_QUALITY, PLATE, PLATE_CAPTION, PLATE_OUTER, PLATE_WIDTH } from "./plate"
 import { penFor, rehypePencil } from "@/lib/pencil"
 import { rehypeOpening, remarkSmartQuotes } from "@/lib/typography"
 import AbnormalMark from "@/components/AbnormalMark"
 import dynamic from "next/dynamic"
 import MarginNotes from "./MarginNotes"
+import YouTube from "./YouTube"
+import { imageMeta } from "@/lib/image-meta"
 
 // Interactive figures, each loaded only on a page that uses it
 const FakeBinary = dynamic(() => import("@/components/FakeBinary"))
@@ -165,6 +167,7 @@ const createCustomComponents = (
   callouts: Array<{ type: "info" | "warning" | "error"; label?: string; text: string }>,
   footnotes: Record<string, string>,
   interactives: Array<{ name: string; caption?: string }> = [],
+  eager?: string,
 ) => ({
   p: ({ children, node, ...props }: any) => {
     if (Array.isArray(children)) {
@@ -195,14 +198,7 @@ const createCustomComponents = (
               return (
                 <span key={`youtube-${index}`} className={PLATE_OUTER}>
                   <span className={PLATE}>
-                    <iframe
-                      src={`https://www.youtube.com/embed/${videoId}`}
-                      title="YouTube video player"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                      loading="lazy"
-                      className="block w-full aspect-video"
-                    ></iframe>
+                    <YouTube id={videoId} title="YouTube video" />
                   </span>
                 </span>
               )
@@ -294,14 +290,7 @@ const createCustomComponents = (
           return (
             <div className={PLATE_OUTER}>
               <div className={PLATE}>
-                <iframe
-                  src={`https://www.youtube.com/embed/${videoId}`}
-                  title={caption || "YouTube video player"}
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                  loading="lazy"
-                  className="block w-full aspect-video"
-                ></iframe>
+                <YouTube id={videoId} title={caption?.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") || "YouTube video"} />
               </div>
               {caption && (
                 <span className={PLATE_CAPTION} data-margin>
@@ -441,7 +430,16 @@ const createCustomComponents = (
       console.error("Error parsing image dimensions:", error)
     }
 
-    const isGif = finalSrc.toLowerCase().endsWith(".gif")
+    // The file's real proportions, where they can be read, so the figure holds its place
+    // before it loads (the drawn size is unchanged: the width as given, the height from
+    // the file). An animation is served as the file it is.
+    const meta = imageMeta(finalSrc)
+    if (meta) height = Math.round((width * meta.height) / meta.width)
+    const animated = meta?.animated || finalSrc.toLowerCase().endsWith(".gif")
+    // The widest the figure is drawn, for the browser to pick a file by: the plate's inner
+    // width (see plate.ts) or the figure's own, whichever is less
+    const shown = Math.min(width, maxWidth ?? Infinity)
+    const sizes = `(min-width: 1024px) ${Math.min(shown, PLATE_WIDTH.lg)}px, (min-width: 768px) ${Math.min(shown, PLATE_WIDTH.md)}px, ${shown < 320 ? `${shown}px` : PLATE_WIDTH.phone}`
 
     // `![alt::caption](src)` puts a caption under the plate
     return (
@@ -452,9 +450,17 @@ const createCustomComponents = (
             alt={imageAlt}
             width={width}
             height={height}
-            unoptimized={src.startsWith("http") || isGif}
+            sizes={sizes}
+            quality={IMAGE_QUALITY}
+            priority={finalSrc === eager}
+            unoptimized={src.startsWith("http") || animated}
             className="block mx-auto h-auto max-w-full"
-            style={maxWidth ? { maxWidth: `min(100%, ${maxWidth}px)` } : undefined}
+            style={{
+              // The file's own proportions, so the figure's height does not depend on
+              // which resized copy the browser chose
+              ...(meta && { aspectRatio: `${meta.width} / ${meta.height}` }),
+              ...(maxWidth && { maxWidth: `min(100%, ${maxWidth}px)` }),
+            }}
           />
         </span>
         {caption && (
@@ -774,7 +780,11 @@ export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
     }
   })()
 
-  const customComponents = createCustomComponents(blockMathExpressions, callouts, footnotes, interactives)
+  // A figure in a document's opening lines is on the first screen: it loads with the page.
+  // Every later one loads as the reader nears it.
+  const first = processedContent.slice(0, 600).match(/!\[[^\]]*\]\(([^)?\s]+)/)?.[1]
+
+  const customComponents = createCustomComponents(blockMathExpressions, callouts, footnotes, interactives, first)
 
   return (
     <Fragment>

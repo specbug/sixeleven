@@ -12,3 +12,12 @@ export const PLATE = "block bg-[var(--sheet)] border-y md:border border-[var(--r
 // top of a 13.5/1.48 R Sans line to its cap height.
 export const PLATE_CAPTION =
   "note-text block mt-3 px-4 md:px-12 lg:px-20 xl:absolute xl:mt-0 xl:px-0 xl:left-[calc(100%+24px)] xl:top-[35.7px] xl:w-[200px] min-[1440px]:w-[216px] [text-wrap:pretty]"
+
+// How wide media is drawn on the plate, for an image's `sizes`: the 640px column plus the
+// plate's reach, less its padding. On phones, the screen less the 16px padding each side.
+export const PLATE_WIDTH = { lg: 720, md: 672, phone: "calc(100vw - 32px)" }
+export const PLATE_SIZES = `(min-width: 1024px) ${PLATE_WIDTH.lg}px, (min-width: 768px) ${PLATE_WIDTH.md}px, ${PLATE_WIDTH.phone}`
+
+// Figures are resized to the width they are drawn at (next.config.mjs lists 720 and 1440,
+// the plate at 1x and 2x), so they are encoded with room to spare.
+export const IMAGE_QUALITY = 90

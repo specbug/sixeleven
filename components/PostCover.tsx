@@ -1,6 +1,6 @@
 import Image from "next/image"
 import { Inline } from "./enhanced-markdown"
-import { PLATE, PLATE_CAPTION, PLATE_OUTER } from "./plate"
+import { IMAGE_QUALITY, PLATE, PLATE_CAPTION, PLATE_OUTER, PLATE_SIZES } from "./plate"
 
 // A post's cover image, declared in frontmatter (`cover`, `coverAlt`, `coverCredit`) and
 // set on the same plate as the post's figures, so it reads as the first figure, not a
@@ -9,7 +9,7 @@ export default function PostCover({ src, alt, credit }: { src: string; alt?: str
   return (
     <figure className={`${PLATE_OUTER} mt-0`}>
       <span className={PLATE}>
-        <Image src={src} alt={alt || ""} width={1920} height={1080} priority className="block w-full h-auto" />
+        <Image src={src} alt={alt || ""} width={1920} height={1080} priority sizes={PLATE_SIZES} quality={IMAGE_QUALITY} className="block w-full h-auto" />
       </span>
       {credit && (
         <figcaption className={PLATE_CAPTION} data-margin>
