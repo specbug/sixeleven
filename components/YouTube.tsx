@@ -1,27 +1,15 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { preconnect } from "react-dom"
+import type { Still } from "@/lib/youtube"
 
 // A YouTube video that costs nothing until it is played: the video's own still and a play
 // button, in the same 16:9 box the player takes. The player (over a megabyte of script,
-// and YouTube's cookies) loads when the reader presses play.
-export default function YouTube({ id, title }: { id: string; title: string }) {
+// and YouTube's cookies) loads when the reader presses play. `still` is chosen at build
+// time (lib/youtube.ts).
+export default function YouTube({ id, title, still = "sddefault" }: { id: string; title: string; still?: Still }) {
   const [playing, setPlaying] = useState(false)
-  // The largest still first; not every video has one
-  const [still, setStill] = useState<"maxresdefault" | "sddefault">("maxresdefault")
-  const [shown, setShown] = useState(false)
-  const img = useRef<HTMLImageElement>(null)
-
-  // YouTube answers a missing still with a 120px grey stand-in, not an error
-  const check = () => {
-    const el = img.current
-    if (!el?.complete || el.naturalWidth === 0) return
-    if (el.naturalWidth <= 120 && still === "maxresdefault") setStill("sddefault")
-    else setShown(true)
-  }
-  // The still may have loaded before this ran
-  useEffect(check)
 
   if (playing) {
     return (
@@ -35,10 +23,7 @@ export default function YouTube({ id, title }: { id: string; title: string }) {
     )
   }
 
-  const warm = () => {
-    preconnect("https://www.youtube.com")
-    preconnect("https://i.ytimg.com")
-  }
+  const warm = () => preconnect("https://www.youtube.com")
 
   return (
     <button
@@ -49,14 +34,13 @@ export default function YouTube({ id, title }: { id: string; title: string }) {
       aria-label={`Play video: ${title}`}
       className="yt-facade group relative block w-full aspect-video overflow-hidden bg-[var(--grid)] cursor-pointer"
     >
+      {/* The standard still is 4:3 with bars above and below; cover crops them away */}
       <img
-        ref={img}
         src={`https://i.ytimg.com/vi/${id}/${still}.jpg`}
         alt=""
         loading="lazy"
         decoding="async"
-        onLoad={check}
-        className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ${shown ? "opacity-100" : "opacity-0"}`}
+        className="absolute inset-0 w-full h-full object-cover"
       />
       {/* A primary button: solid ink, the mark in the paper's colour; the hairline keeps it legible on a dark still */}
       <span className="absolute inset-0 m-auto flex h-12 w-16 items-center justify-center border border-[var(--ground)] bg-[var(--ink)] text-[var(--ground)]">

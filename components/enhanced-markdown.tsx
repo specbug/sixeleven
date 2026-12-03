@@ -20,6 +20,7 @@ import dynamic from "next/dynamic"
 import MarginNotes from "./MarginNotes"
 import YouTube from "./YouTube"
 import { imageMeta } from "@/lib/image-meta"
+import { youtubeStill, type Still } from "@/lib/youtube"
 
 // Interactive figures, each loaded only on a page that uses it
 const FakeBinary = dynamic(() => import("@/components/FakeBinary"))
@@ -168,6 +169,7 @@ const createCustomComponents = (
   footnotes: Record<string, string>,
   interactives: Array<{ name: string; caption?: string }> = [],
   eager?: string,
+  stills: Record<string, Still> = {},
 ) => ({
   p: ({ children, node, ...props }: any) => {
     if (Array.isArray(children)) {
@@ -198,7 +200,7 @@ const createCustomComponents = (
               return (
                 <span key={`youtube-${index}`} className={PLATE_OUTER}>
                   <span className={PLATE}>
-                    <YouTube id={videoId} title="YouTube video" />
+                    <YouTube id={videoId} title="YouTube video" still={stills[videoId]} />
                   </span>
                 </span>
               )
@@ -290,7 +292,7 @@ const createCustomComponents = (
           return (
             <div className={PLATE_OUTER}>
               <div className={PLATE}>
-                <YouTube id={videoId} title={caption?.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") || "YouTube video"} />
+                <YouTube id={videoId} title={caption?.replace(/\[([^\]]*)\]\([^)]*\)/g, "$1") || "YouTube video"} still={stills[videoId]} />
               </div>
               {caption && (
                 <span className={PLATE_CAPTION} data-margin>
@@ -601,7 +603,7 @@ interface EnhancedMarkdownProps {
   content: string
 }
 
-export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
+export async function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
   const { processedContent, captionedImages, sideBySideImages, blockMathExpressions, callouts, interactives, footnotes } = (() => {
     // Footnote definitions, keyed by label, so markers can show them as sidenotes
     const footnoteStore: Record<string, string> = {}
@@ -784,7 +786,11 @@ export function EnhancedMarkdown({ content }: EnhancedMarkdownProps) {
   // Every later one loads as the reader nears it.
   const first = processedContent.slice(0, 600).match(/!\[[^\]]*\]\(([^)?\s]+)/)?.[1]
 
-  const customComponents = createCustomComponents(blockMathExpressions, callouts, footnotes, interactives, first)
+  // The still each video shows before it is played
+  const videos = [...new Set(Array.from(content.matchAll(/{{youtube:([^}|]+)/g), (m) => m[1]))]
+  const stills = Object.fromEntries(await Promise.all(videos.map(async (id) => [id, await youtubeStill(id)] as const)))
+
+  const customComponents = createCustomComponents(blockMathExpressions, callouts, footnotes, interactives, first, stills)
 
   return (
     <Fragment>
